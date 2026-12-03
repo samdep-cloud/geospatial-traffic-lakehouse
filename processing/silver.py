@@ -214,7 +214,7 @@ def write_silver(
         (
             df.write
             .format("delta")
-            .mode("errorifexists")
+            .mode("append")
             .saveAsTable(table_name)
         )
 

@@ -45,8 +45,7 @@ def run_pipeline(
         raw_df, run_id, ingestion_date
     )
 
-    write_bronze(bronze_df, bronze_table)
-
+    write_bronze(bronze_df, bronze_table, run_id)
 
     # silver
     silver_df = transform_silver(bronze_df, resolution=resolution)

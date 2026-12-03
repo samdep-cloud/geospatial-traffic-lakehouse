@@ -30,8 +30,24 @@ def add_ingestion_metadata(
 
 def write_bronze(
     df: DataFrame,
-    table_name: str
+    table_name: str,
+    run_id: str
 ) -> None:
+
+    spark = df.sparkSession
+
+    if spark.catalog.tableExists(table_name):
+
+        existing_run = (
+            spark.table(table_name)
+            .filter(F.col("_run_id") == run_id)
+            .limit(1)
+            .count()
+        )
+
+        if existing_run > 0:
+            print(f"Run {run_id} already exists in Bronze. Skipping append.")
+            return
 
     (
         df.write
