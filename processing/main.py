@@ -1,4 +1,5 @@
 from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 from processing.bronze import (
     read_raw_crashes,
@@ -47,8 +48,14 @@ def run_pipeline(
 
     write_bronze(bronze_df, bronze_table, run_id)
 
+    # reads the committed Bronze records for the specified ingestion run
+    persisted_bronze_df = (
+        spark.table(bronze_table)
+        .filter(F.col("_run_id") == run_id)
+    )
+
     # silver
-    silver_df = transform_silver(bronze_df, resolution=resolution)
+    silver_df = transform_silver(persisted_bronze_df, resolution=resolution)
 
     write_silver(silver_df, silver_table)
 
